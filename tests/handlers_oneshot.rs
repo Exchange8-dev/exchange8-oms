@@ -44,9 +44,9 @@ use tower::ServiceExt;
 fn router() -> axum::Router {
     use axum::routing::{get, post};
     axum::Router::new()
-        // The RFW page definitions (Dash renders them).
+        // The SDUI page definitions (Dash renders them).
         .route("/v1/admin/ui/{page}", get(runtime::admin_ui_page))
-        // Data endpoints (RFW data fetch + POST aliases).
+        // Data endpoints (SDUI data fetch + POST aliases).
         .route("/v1/admin/pegs", post(runtime::admin_pegs))
         .route("/v1/admin/conditionals", post(runtime::admin_conditionals))
         .route("/v1/admin/algo-orders", post(runtime::admin_algo_orders))
@@ -163,7 +163,7 @@ async fn unauthenticated_error_envelope_is_plain_text_401() {
     );
 }
 
-/// 5 - the RFW page definitions mount: bearer-less requests on every slug
+/// 5 - the SDUI page definitions mount: bearer-less requests on every slug
 /// (declared or not) hit the auth gate BEFORE the route/page resolution.
 #[tokio::test]
 async fn admin_ui_pages_are_mounted() {

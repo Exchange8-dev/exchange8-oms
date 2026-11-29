@@ -54,7 +54,7 @@ rebuildable from upstream replay.
 
 The service is an axum binary over the shared `sentin8::shell` crate. The
 HTTP surface carries health, the shared Shield policy-admin API, the
-declared RFW admin pages + data endpoints, and the algo pause/resume
+declared SDUI admin pages + data endpoints, and the algo pause/resume
 surface; the heavy lifting is in four pure sibling modules
 (`order_types.rs`, `pegs.rs`, `peg_machine.rs`, `triggers.rs`) whose
 inputs are quotes and order events and whose outputs are ME actions
@@ -79,7 +79,7 @@ graph TD
     subgraph OMS["Exchange8:OMS process (exchange8-oms)"]
         REG["registration.rs - self-description (roles, scopes, error codes, admin UI, SQL, M2M grants)"]
         SHELL["sentin8::shell - DB pool EXCHANGE8_OMS_DATABASE_URL, /v1/health, graceful drain"]
-        ADMIN["Shield policy-admin API + RFW pages (pegs/conditionals/algos) + algo pause/resume + /v1/health"]
+        ADMIN["Shield policy-admin API + SDUI pages (pegs/conditionals/algos) + algo pause/resume + /v1/health"]
         ENGINE["order_types.rs - OCO groups / complex legs / TWAP-VWAP-POV / MOC-MOO / iceberg / quote cache / id leases"]
         PEGS["pegs.rs - pure peg price formulas (Primary, Market, Midpoint, Darkpool)"]
         MACHINE["peg_machine.rs - PegOrder state machine (OnHold → Executing → Modifying → Pending → Cancelled)"]

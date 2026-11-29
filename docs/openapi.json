@@ -15,7 +15,7 @@
         "tags": [
           "exchange8-admin"
         ],
-        "summary": "`POST /v1/admin/algo-orders` - the durable algo parents (RFW page data;\nRLS-scoped read of `oms.algo_order` with explicit `env_id`). Gate: the\n`algos` read scope.",
+        "summary": "`POST /v1/admin/algo-orders` - the durable algo parents (SDUI page data;\nRLS-scoped read of `oms.algo_order` with explicit `env_id`). Gate: the\n`algos` read scope.",
         "operationId": "admin_algo_orders",
         "responses": {
           "200": {
@@ -234,7 +234,7 @@
         "tags": [
           "exchange8-admin"
         ],
-        "summary": "`POST /v1/admin/conditionals` - the held conditional table (RFW page\ndata; read-only). Gate: the `conditionals` page's read scope.",
+        "summary": "`POST /v1/admin/conditionals` - the held conditional table (SDUI page\ndata; read-only). Gate: the `conditionals` page's read scope.",
         "operationId": "admin_conditionals",
         "responses": {
           "200": {
@@ -265,7 +265,7 @@
         "tags": [
           "exchange8-admin"
         ],
-        "summary": "`POST /v1/admin/pegs` - the live peg table (RFW page data; read-only).\nGate: the `pegs` page's read scope.",
+        "summary": "`POST /v1/admin/pegs` - the live peg table (SDUI page data; read-only).\nGate: the `pegs` page's read scope.",
         "operationId": "admin_pegs",
         "responses": {
           "200": {
@@ -636,7 +636,7 @@
         },
         "responses": {
           "201": {
-            "description": "Policy set saved (alias of PUT; RFW POST-only renderer)",
+            "description": "Policy set saved (alias of PUT; SDUI POST-only renderer)",
             "content": {
               "application/json": {
                 "schema": {
@@ -950,15 +950,15 @@
         "tags": [
           "exchange8-admin"
         ],
-        "summary": "`GET /v1/admin/ui/{page}` - the declared RFW page definition (Dash\nrenders it; gated by the page's Shield action; 404 for undeclared\nslugs) - the refdata `handlers::admin_ui_page` pattern.",
+        "summary": "`GET /v1/admin/ui/{page}` - the declared SDUI page definition (Dash\nrenders it; gated by the page's Shield action; 404 for undeclared\nslugs) - the refdata `handlers::admin_ui_page` pattern.",
         "operationId": "admin_ui_page",
         "responses": {
           "200": {
-            "description": "RFW page definition",
+            "description": "SDUI page definition",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AdminRfwPage"
+                  "$ref": "#/components/schemas/AdminSduiPage"
                 }
               }
             }
@@ -998,8 +998,8 @@
   },
   "components": {
     "schemas": {
-      "AdminRfwPage": {
-        "description": "The RFW page-definition document (transparent renderer-contract JSON)."
+      "AdminSduiPage": {
+        "description": "The SDUI page-definition document (transparent renderer-contract JSON)."
       },
       "AlgoOrderRow": {
         "type": "object",
@@ -1112,7 +1112,7 @@
       },
       "CreatePolicySetBody": {
         "type": "object",
-        "description": "`POST /v1/admin/policy-sets` - create a tenant policy set (name in body).\nThe RFW create form is POST-only and cannot PUT to a path with\nthe name; the shared `put_policy_set` core runs with `origin='tenant'`\nvalidation, then the renderer is redirected to the editor page.",
+        "description": "`POST /v1/admin/policy-sets` - create a tenant policy set (name in body).\nThe SDUI create form is POST-only and cannot PUT to a path with\nthe name; the shared `put_policy_set` core runs with `origin='tenant'`\nvalidation, then the renderer is redirected to the editor page.",
         "required": [
           "policy_set_name",
           "policies"
@@ -1221,7 +1221,7 @@
       },
       "PegRow": {
         "type": "object",
-        "description": "One live peg row (the `pegs` page table data; memory-resident\nsupervision state projected for the RFW table).",
+        "description": "One live peg row (the `pegs` page table data; memory-resident\nsupervision state projected for the SDUI table).",
         "required": [
           "peg_id",
           "state",
@@ -1301,7 +1301,7 @@
       },
       "PolicyModeBody": {
         "type": "object",
-        "description": "`POST /v1/admin/policy-sets/{mode}` body (RFW row actions).",
+        "description": "`POST /v1/admin/policy-sets/{mode}` body (SDUI row actions).",
         "required": [
           "policy_set_name"
         ],
@@ -1433,7 +1433,7 @@
       },
       "PolicySetRow": {
         "type": "object",
-        "description": "One policy set in the list view (the RFW row shape).",
+        "description": "One policy set in the list view (the SDUI row shape).",
         "required": [
           "id",
           "policy_set_name",
@@ -1456,7 +1456,7 @@
           },
           "id": {
             "type": "string",
-            "description": "The set name; doubles as the RFW row id."
+            "description": "The set name; doubles as the SDUI row id."
           },
           "mode": {
             "type": "string",
@@ -1775,7 +1775,7 @@
     },
     {
       "name": "exchange8-admin",
-      "description": "Exchange8 admin surface (RFW)"
+      "description": "Exchange8 admin surface (SDUI)"
     },
     {
       "name": "policy",

@@ -60,7 +60,7 @@ crate::openapi::w::oms_health,
         sentin8::shell::policy_delete_attribute,
     ),
     components(schemas(
-        crate::runtime::AdminRfwPage,
+        crate::runtime::AdminSduiPage,
         crate::runtime::PegRow,
         crate::runtime::ConditionalRow,
         crate::runtime::AlgoOrderRow,
@@ -70,7 +70,7 @@ crate::openapi::w::oms_health,
     security(),
     tags(
         (name = "oms", description = "Exchange8:Oms"),
-        (name = "exchange8-admin", description = "Exchange8 admin surface (RFW)"),
+        (name = "exchange8-admin", description = "Exchange8 admin surface (SDUI)"),
         (name = "policy", description = "Shield policy administration (shared surface)"),
     ),
 )]

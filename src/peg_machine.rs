@@ -108,7 +108,7 @@ impl PegOrder {
         self.state
     }
 
-    /// The peg's status key - the admin/RFW projection of the state
+    /// The peg's status key - the admin/SDUI projection of the state
     /// (`on_hold|executing|modifying|pending|cancelled`, the lowercase
     /// keys the `pegs` admin page and the peg events carry).
     pub fn status_key(&self) -> &'static str {

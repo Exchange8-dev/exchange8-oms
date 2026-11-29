@@ -25,7 +25,7 @@
 //!   every transition is bound durably (the `running|paused|complete|
 //!   cancelled` CHECK vocabulary) with the transition event + audit journal
 //!   row in one transaction (DESIGN.md §3).
-//! - **Admin handlers** - the declared RFW pages (`pegs`, `conditionals`)
+//! - **Admin handlers** - the declared SDUI pages (`pegs`, `conditionals`)
 //!   + the `algos` data/pause/resume surface, Shield-gated per the refdata
 //!   `handlers::admin_ui_page` pattern.
 //!
@@ -1072,7 +1072,7 @@ pub async fn algo_state_transition(
 }
 
 // ------------------------------------------------------------------------
-// Admin RFW handlers (declared pages + data endpoints + algo surface)
+// Admin SDUI handlers (declared pages + data endpoints + algo surface)
 // ------------------------------------------------------------------------
 
 /// The correlation id from the platform middleware (`X-Sentin8-Correlation-
@@ -1087,11 +1087,11 @@ pub(crate) fn correlation_from(headers: &axum::http::HeaderMap) -> String {
         .unwrap_or_else(|| Uuid::new_v4().to_string())
 }
 
-/// The RFW page-definition document (transparent renderer-contract JSON).
+/// The SDUI page-definition document (transparent renderer-contract JSON).
 #[derive(Debug, serde::Serialize, utoipa::ToSchema)]
 #[serde(transparent)]
-pub struct AdminRfwPage(
-    /// The RFW page-definition document.
+pub struct AdminSduiPage(
+    /// The SDUI page-definition document.
     pub serde_json::Value,
 );
 
@@ -1108,21 +1108,21 @@ pub struct AlgoStateAck {
     get,
     path = "/v1/admin/ui/{page}",
     responses(
-        (status = 200, description = "RFW page definition", body = AdminRfwPage),
+        (status = 200, description = "SDUI page definition", body = AdminSduiPage),
         (status = 404, description = "Unknown page"),
         (status = 403, description = "Forbidden"),
     ),
     security(),
     tag = "exchange8-admin",
 )]
-/// `GET /v1/admin/ui/{page}` - the declared RFW page definition (Dash
+/// `GET /v1/admin/ui/{page}` - the declared SDUI page definition (Dash
 /// renders it; gated by the page's Shield action; 404 for undeclared
 /// slugs) - the refdata `handlers::admin_ui_page` pattern.
 pub async fn admin_ui_page(
     State(state): State<Arc<AppState>>,
     headers: axum::http::HeaderMap,
     axum::extract::Path(page): axum::extract::Path<String>,
-) -> Result<Json<AdminRfwPage>, (StatusCode, String)> {
+) -> Result<Json<AdminSduiPage>, (StatusCode, String)> {
     let a = sentin8::shell::verify_token(&state.config, &headers).await?;
     let definition = admin_pages::oms_pages()
         .into_iter()
@@ -1136,11 +1136,11 @@ pub async fn admin_ui_page(
     )
     .await
     .map(|_| ())?;
-    Ok(Json(AdminRfwPage(definition.to_rfw())))
+    Ok(Json(AdminSduiPage(definition.to_sdui())))
 }
 
 /// One live peg row (the `pegs` page table data; memory-resident
-/// supervision state projected for the RFW table).
+/// supervision state projected for the SDUI table).
 #[derive(Debug, Serialize, utoipa::ToSchema)]
 pub struct PegRow {
     /// Peg id.
@@ -1166,7 +1166,7 @@ pub struct PegRow {
     tag = "exchange8-admin",
 )]
 
-/// `POST /v1/admin/pegs` - the live peg table (RFW page data; read-only).
+/// `POST /v1/admin/pegs` - the live peg table (SDUI page data; read-only).
 /// Gate: the `pegs` page's read scope.
 pub async fn admin_pegs(
     State(state): State<Arc<AppState>>,
@@ -1228,7 +1228,7 @@ pub struct ConditionalRow {
     tag = "exchange8-admin",
 )]
 
-/// `POST /v1/admin/conditionals` - the held conditional table (RFW page
+/// `POST /v1/admin/conditionals` - the held conditional table (SDUI page
 /// data; read-only). Gate: the `conditionals` page's read scope.
 pub async fn admin_conditionals(
     State(state): State<Arc<AppState>>,
@@ -1288,7 +1288,7 @@ pub struct AlgoOrderRow {
     tag = "exchange8-admin",
 )]
 
-/// `POST /v1/admin/algo-orders` - the durable algo parents (RFW page data;
+/// `POST /v1/admin/algo-orders` - the durable algo parents (SDUI page data;
 /// RLS-scoped read of `oms.algo_order` with explicit `env_id`). Gate: the
 /// `algos` read scope.
 pub async fn admin_algo_orders(
@@ -1391,10 +1391,10 @@ async fn pause_resume(
 }
 
 // ------------------------------------------------------------------------
-// RFW page definitions (refdata `admin_ui.rs` pattern - pure data)
+// SDUI page definitions (refdata `admin_ui.rs` pattern - pure data)
 // ------------------------------------------------------------------------
 
-/// The RFW page definitions (the registration-declared pages + the algo
+/// The SDUI page definitions (the registration-declared pages + the algo
 /// surface). Icons are Material Icons code points (hex), never names.
 pub mod admin_pages {
     use serde_json::{json, Value};
@@ -1409,9 +1409,9 @@ pub mod admin_pages {
     /// the mirror covers).
     pub const ALGOS_WRITE_SCOPE: &str = "exchange8:order:write";
 
-    /// One RFW page definition (the shape Dash renders).
+    /// One SDUI page definition (the shape Dash renders).
     #[derive(Clone, Debug, PartialEq)]
-    pub struct RfwPage {
+    pub struct SduiPage {
         /// Route segment: served at `/v1/admin/ui/{slug}`.
         pub slug: &'static str,
         /// Page title.
@@ -1420,13 +1420,13 @@ pub mod admin_pages {
         pub icon_hex: &'static str,
         /// Required admin scope.
         pub scope: &'static str,
-        /// Sections (RFW blocks: tables, actions).
-        pub sections: Vec<RfwSection>,
+        /// Sections (SDUI blocks: tables, actions).
+        pub sections: Vec<SduiSection>,
     }
 
-    /// One RFW section.
+    /// One SDUI section.
     #[derive(Clone, Debug, PartialEq)]
-    pub enum RfwSection {
+    pub enum SduiSection {
         /// Read-only table bound to a resource.
         Table {
             /// Section heading.
@@ -1449,14 +1449,14 @@ pub mod admin_pages {
         },
     }
 
-    impl RfwPage {
-        /// The RFW definition JSON served at `GET /v1/admin/ui/{slug}`.
-        pub fn to_rfw(&self) -> Value {
+    impl SduiPage {
+        /// The SDUI definition JSON served at `GET /v1/admin/ui/{slug}`.
+        pub fn to_sdui(&self) -> Value {
             let sections: Vec<Value> = self
                 .sections
                 .iter()
                 .map(|s| match s {
-                    RfwSection::Table {
+                    SduiSection::Table {
                         heading,
                         resource,
                         columns,
@@ -1468,7 +1468,7 @@ pub mod admin_pages {
                             .map(|(k, l)| json!({"key": k, "label": l}))
                             .collect::<Vec<_>>(),
                     }),
-                    RfwSection::Action {
+                    SduiSection::Action {
                         heading,
                         resource,
                         label,
@@ -1497,14 +1497,14 @@ pub mod admin_pages {
     /// The OMS admin pages - the registration-declared set (`pegs`,
     /// `conditionals`) plus the `algos` surface (the durable parent
     /// binding's admin view + the pause/resume actions).
-    pub fn oms_pages() -> Vec<RfwPage> {
+    pub fn oms_pages() -> Vec<SduiPage> {
         vec![
-            RfwPage {
+            SduiPage {
                 slug: "pegs",
                 title: "Pegs",
                 icon_hex: "0xe905",
                 scope: PEGS_SCOPE,
-                sections: vec![RfwSection::Table {
+                sections: vec![SduiSection::Table {
                     heading: "Working pegs",
                     resource: "pegs",
                     columns: vec![
@@ -1516,12 +1516,12 @@ pub mod admin_pages {
                     ],
                 }],
             },
-            RfwPage {
+            SduiPage {
                 slug: "conditionals",
                 title: "Conditionals",
                 icon_hex: "0xe8b5",
                 scope: CONDITIONALS_SCOPE,
-                sections: vec![RfwSection::Table {
+                sections: vec![SduiSection::Table {
                     heading: "Held conditional orders",
                     resource: "conditionals",
                     columns: vec![
@@ -1533,13 +1533,13 @@ pub mod admin_pages {
                     ],
                 }],
             },
-            RfwPage {
+            SduiPage {
                 slug: "algos",
                 title: "Algo orders",
                 icon_hex: "0xe626",
                 scope: ALGOS_SCOPE,
                 sections: vec![
-                    RfwSection::Table {
+                    SduiSection::Table {
                         heading: "Algo parents",
                         resource: "algo-orders",
                         columns: vec![
@@ -1549,13 +1549,13 @@ pub mod admin_pages {
                             ("slice_size", "Slice"),
                         ],
                     },
-                    RfwSection::Action {
+                    SduiSection::Action {
                         heading: "Pause parent",
                         resource: "algo-orders",
                         label: "Pause",
                         fields: vec![("id", "Algo order ID")],
                     },
-                    RfwSection::Action {
+                    SduiSection::Action {
                         heading: "Resume parent",
                         resource: "algo-orders",
                         label: "Resume",
@@ -1577,7 +1577,7 @@ pub mod admin_pages {
             let slugs: Vec<&str> = pages.iter().map(|p| p.slug).collect();
             assert_eq!(slugs, vec!["pegs", "conditionals", "algos"]);
             for page in pages {
-                let v = page.to_rfw();
+                let v = page.to_sdui();
                 assert_eq!(v["slug"], page.slug);
                 // Icons are Material code points - hex strings (the `0x`
                 // prefix is the registration payload's spelling).
@@ -1595,11 +1595,11 @@ pub mod admin_pages {
 
         #[test]
         fn action_resources_are_post_friendly() {
-            // The RFW renderer only supports POST - actions never name
+            // The SDUI renderer only supports POST - actions never name
             // PUT/DELETE.
             for page in oms_pages() {
                 for s in &page.sections {
-                    if let RfwSection::Action { resource, .. } = s {
+                    if let SduiSection::Action { resource, .. } = s {
                         assert!(!resource.contains("PUT"));
                         assert!(!resource.contains("DELETE"));
                     }

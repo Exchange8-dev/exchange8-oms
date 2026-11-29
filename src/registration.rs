@@ -91,7 +91,7 @@ const ERROR_CODES: &[ErrorCode] = &[ErrorCode {
     status_code: 409,
 }];
 
-/// The declared RFW pages (public so the router tests assert the served
+/// The declared SDUI pages (public so the router tests assert the served
 /// set matches 1:1 - see `tests/handlers_oneshot.rs`).
 pub(crate) const ADMIN_UI_PAGES: &[AdminUiPage] = &[
     AdminUiPage {

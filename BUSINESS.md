@@ -42,7 +42,7 @@
 | Child-order identity & idempotency | Scene-leased child order ids and client-key dedup - duplicate submissions return the original ack |
 | Lifecycle mirroring | Peg confirmations to the gateway and durable event mirrors for clearing/audit consumers (outbox family `exchange8` - one row per mutation, audit-journaled) |
 | Algo parent control | Operators pause/resume a running parent from the admin console; the durable `oms.algo_order.state` carries the plan across restarts |
-| Admin surfaces | Shield policy administration plus declared RFW admin pages for live pegs, held conditionals, and the algo parents (with pause/resume actions) |
+| Admin surfaces | Shield policy administration plus declared SDUI admin pages for live pegs, held conditionals, and the algo parents (with pause/resume actions) |
 | Supervision gauges | The peg/conditional/algo counts + child-slice counter emit to the platform stat surface |
 
 ### What the service does NOT own (business boundary)

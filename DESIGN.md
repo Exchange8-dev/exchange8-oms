@@ -54,7 +54,7 @@ graph TD
 graph TD
     subgraph OMSProc["exchange8-oms binary (axum over sentin8::shell)"]
         HTTP["HTTP/TLS surface: /v1/health + /v1/admin/policy-sets · /v1/admin/relations · /v1/admin/attributes (Shield admin API)"]
-        REG_M["registration.rs - self-description (roles, scopes, error codes, RFW admin UI, SQL, M2M grants)"]
+        REG_M["registration.rs - self-description (roles, scopes, error codes, SDUI admin UI, SQL, M2M grants)"]
         subgraph Cores["Pure order-type cores (no tokio/DB/clock)"]
             PEGS["pegs.rs - compute_peg_price (Primary / Market / Midpoint / Darkpool)"]
             MACHINE["peg_machine.rs - PegOrder state machine"]
@@ -104,7 +104,7 @@ The binary boots via `sentin8::shell::serve`:
    relay (boot 8b) and audit pusher (8c) drain what the plane stages;
    the stat sampler (DESIGN.md §10) emits the supervision gauges.
 3. The router extension mounts the shared Shield policy-admin API
-   (`mount_policy_admin`), the declared RFW pages + data endpoints
+   (`mount_policy_admin`), the declared SDUI pages + data endpoints
    (`GET /v1/admin/ui/{pegs,conditionals,algos}`, `POST
    /v1/admin/{pegs,conditionals,algo-orders}`, the
    `POST /v1/admin/algo-orders/{id}/{pause,resume}` mutation surface).
@@ -112,7 +112,7 @@ The binary boots via `sentin8::shell::serve`:
    Shield set (actions `exchange8:order:route` + `exchange8:algo:write`
    over the live effective scope set), the `exchange8_oms_service`
    PostgreSQL role (RLS-granted, no BYPASSRLS, no cross-schema grants),
-   the `exchange8_trigger_already_fired` error code (HTTP 409), the RFW
+   the `exchange8_trigger_already_fired` error code (HTTP 409), the SDUI
    admin pages `Pegs` / `Conditionals` / `Algo orders`, M2M grant
    workloads, and the `init` SQL for the `oms` schema.
 
@@ -143,7 +143,7 @@ graph TD
         OB["oms.outbox + shell relay (8b) → Bus"]
         AJ["oms.audit_journal + shell pusher (8c) → Sys"]
     end
-    ADMIN2["Shield policy-admin handlers + RFW pages + /v1/health"]
+    ADMIN2["Shield policy-admin handlers + SDUI pages + /v1/health"]
     QC --> PM --> PF
     QC --> TE
     AE --> ICE2["algo child slices"]
@@ -267,12 +267,12 @@ sequenceDiagram
     Note over MD,OUT: relay failure: row stays unrelayed, relay_attempts++ , replayable
 ```
 
-### Request lifecycle - admin / policy surface (RFW pass)
+### Request lifecycle - admin / policy surface (SDUI pass)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant UI as Sentin8:Dash (RFW)
+    participant UI as Sentin8:Dash (SDUI)
     participant BFF as Sentin8:BFF
     participant OMS as Exchange8:OMS admin routes
     participant SHIELD as Shield engine cache
@@ -284,7 +284,7 @@ sequenceDiagram
     else no matching permit (forbid beats permit)
         OMS-->>BFF: 403 (fail-closed, shadow mode logs would-deny instead)
     end
-    Note over OMS: declared RFW pages /v1/admin/ui/{pegs,conditionals,algos} +
+    Note over OMS: declared SDUI pages /v1/admin/ui/{pegs,conditionals,algos} +
     Note over UI,SHIELD: POST /v1/admin/{pegs,conditionals,algo-orders} + the algo pause/resume
     Note over UI,SHIELD: surface - mounted (main.rs::extend_router)
 ```
@@ -459,7 +459,7 @@ router mounts health and the shared Shield admin API only.
 |---|---|---|---|
 | Upstream services (M2M) | peg management (AddPegOrder / CancelPegOrder / ModifyPegOrder), ME slice access, quote consumption | bearer verify → tenant resolve → Shield (`exchange8:order:route` evaluated by handlers; mirror covers `exchange8:order:{read,write}`) | framed envelopes; `env_id` claim on every message |
 | Admin / Shield | `GET/PUT/DELETE /v1/admin/policy-sets{,/{name},/{name}/test}`, `POST /v1/admin/policy-sets/{enforce,shadow,disable}`, `GET/PUT/DELETE /v1/admin/relations{,/check}`, `GET/PUT/DELETE /v1/admin/attributes` | `exchange8:oms:policy:read` / `exchange8:oms:policy:write` (also `exchange8:order:{read,write}` via the scope mirror and platform-admin permits) | shared Shield admin API mount |
-| Admin (declared) | `GET /v1/admin/ui/{pegs,conditionals,algos}` + `POST /v1/admin/{pegs,conditionals,algo-orders}` + `POST /v1/admin/algo-orders/{id}/{pause,resume}` | role `exchange8:oms:admin` (admin scopes: `exchange8:order:{read,write}`, `exchange8:algo:write`, `exchange8:oms:policy:{read,write}`); pages gate their own declared Shield action | RFW pages (mounted); the pause/resume writes gate `exchange8:algo:write` (mirror admits it + the platform-admin trio) |
+| Admin (declared) | `GET /v1/admin/ui/{pegs,conditionals,algos}` + `POST /v1/admin/{pegs,conditionals,algo-orders}` + `POST /v1/admin/algo-orders/{id}/{pause,resume}` | role `exchange8:oms:admin` (admin scopes: `exchange8:order:{read,write}`, `exchange8:algo:write`, `exchange8:oms:policy:{read,write}`); pages gate their own declared Shield action | SDUI pages (mounted); the pause/resume writes gate `exchange8:algo:write` (mirror admits it + the platform-admin trio) |
 | Errors | `exchange8_trigger_already_fired` | HTTP 409 | registered error code |
 | Health | `GET /v1/health` | unauthenticated (shell) | liveness for Sentin8:Captain |
 | Out | Bus `POST /v1/produce` | M2M `sentin8:bus:produce` | workloads `exchange8:oms`/`oms`, plus `sentin8:stat:measure` |
@@ -828,7 +828,7 @@ graph TD
   its probe row; cross-env zero rows - all inside one rolled-back
   transaction (zero residue, hermetic offline skip).
 - **Deliberately not tested here:** platform token verification internals,
-  RFW rendering, Bus/Sys wire formats, ME matching internals, and Flutter
+  SDUI rendering, Bus/Sys wire formats, ME matching internals, and Flutter
   surfaces - owned by the platform's own suites (covered in the platform
   testing strategy doc); the E2E UI pyramid lives at platform level.
 

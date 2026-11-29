@@ -46,13 +46,13 @@ fn extend_router(
     sentin8::shell::mount_policy_admin(
         // Peg/trigger supervision runs on event streams from Gateway/ME
         // (design §4). The HTTP router carries health + admin endpoints +
-        // the declared RFW pages/data endpoints + the algo pause/resume
+        // the declared SDUI pages/data endpoints + the algo pause/resume
         // surface (DESIGN.md §4).
         app.route(
             "/v1/admin/ui/{page}",
             axum::routing::get(runtime::admin_ui_page),
         )
-        // Data endpoints (RFW data fetch + POST aliases - the renderer
+        // Data endpoints (SDUI data fetch + POST aliases - the renderer
         // only supports POST).
         .route("/v1/admin/pegs", axum::routing::post(runtime::admin_pegs))
         .route(
