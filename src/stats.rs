@@ -21,7 +21,7 @@
 //! outage degrades to log-only; the policy design's emission contract).
 //!
 //! Design: `services/oms/DESIGN.md` §10 (stat-emission wiring);
-//! precedent: `sentin8/services/func/src/handlers.rs` (FUNC-5 emitter).
+//! precedent: `sentin8/services/func/src/handlers.rs` (emitter).
 
 use std::sync::Arc;
 
